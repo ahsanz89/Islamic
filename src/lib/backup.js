@@ -4,8 +4,9 @@
 // can be merged back in anywhere without duplicating anything.
 //
 // What travels between phone and web: reading streak, Learn Quran progress, Learn Arabic progress, saved special duas, sound
-// speed. Web-only things (bookmarks, settings, last place read) are stored under `web` and are ignored by the phone.
+// speed and bookmarks. Web-only things (settings, last place read) are stored under `web` and are ignored by the phone.
 import { STREAK_KEY, loadStreak, saveStreak } from './reading-log';
+import { RECITATION_KEY } from './recitation-store';
 
 export const SNAPSHOT_VERSION = 1;
 const KEYS = { favs: 'dalil.special-dua-favs', learn: 'dalil.learn.v1', arabic: 'dalil.arabic.v1', speed: 'dalil.learn.speed' };
@@ -35,18 +36,25 @@ export function mergeStreak(local, remote) {
   return { ...(local || {}), days, goal: (local && local.goal) || (remote && remote.goal) || 5 };
 }
 
+/** Completed ayat per surah from both sides, each list sorted. */
+export function mergeDone(a, b) {
+  const out = {};
+  for (const d of [a || {}, b || {}]) for (const [k, list] of Object.entries(d)) out[k] = [...new Set([...(out[k] || []), ...list])].sort((x, y) => x - y);
+  return out;
+}
+
 export function mergeSnapshots(local, remote) {
   const remoteIsNewer = (remote.at || 0) > (local.at || 0);
   const ls = local.settings || {}, rs = remote.settings || {};
   const streak = mergeStreak(ls.streak, rs.streak);
   return {
     v: SNAPSHOT_VERSION, at: Math.max(local.at || 0, remote.at || 0),
-    settings: { ...(remoteIsNewer ? { ...ls, ...rs } : { ...rs, ...ls }), ...(Object.keys(streak.days).length ? { streak } : {}) },
+    settings: { ...(remoteIsNewer ? { ...ls, ...rs } : { ...rs, ...ls }), ...(Object.keys(streak.days).length ? { streak } : {}), ...(ls.recitationDone || rs.recitationDone ? { recitationDone: mergeDone(ls.recitationDone, rs.recitationDone) } : {}) },
     favs: mergeValue(local.favs || [], remote.favs || []),
     learn: mergeValue(local.learn || {}, remote.learn || {}),
     arabic: mergeValue(local.arabic || {}, remote.arabic || {}),
     speed: remoteIsNewer ? (remote.speed || local.speed) : (local.speed || remote.speed),
-    web: { ...(remote.web || {}), ...(local.web || {}), bookmarks: mergeValue(local.web?.bookmarks || [], remote.web?.bookmarks || []).filter((b, i, a) => a.findIndex((x) => x.key === b.key) === i) }
+    web: { ...(remote.web || {}), ...(local.web || {}), bookmarks: mergeValue(mergeValue(local.web?.bookmarks || [], local.bookmarks || []), mergeValue(remote.web?.bookmarks || [], remote.bookmarks || [])).filter((b, i, a) => a.findIndex((x) => x.key === b.key) === i) }
   };
 }
 
@@ -55,8 +63,9 @@ export function readLocalSnapshot(now = Date.now()) {
   const { seen, ...streakClean } = streak; // `seen` is only the "already counted today" list
   return {
     v: SNAPSHOT_VERSION, at: now,
-    settings: Object.keys(streakClean.days || {}).length ? { streak: streakClean } : {},
+    settings: { ...(Object.keys(streakClean.days || {}).length ? { streak: streakClean } : {}), ...(Object.keys(read(RECITATION_KEY, {})).length ? { recitationDone: read(RECITATION_KEY, {}) } : {}) },
     favs: read(KEYS.favs, []), learn: read(KEYS.learn, {}), arabic: read(KEYS.arabic, {}), speed: read(KEYS.speed, 'slow'),
+    bookmarks: read(WEB.bookmarks, []),
     web: { bookmarks: read(WEB.bookmarks, []), settings: read(WEB.settings, {}), lastRead: read(WEB.lastRead, null) }
   };
 }
@@ -86,8 +95,9 @@ export function restoreFrom(text) {
   if (merged.settings.streak) saveStreak({ ...loadStreak(), ...merged.settings.streak });
   write(KEYS.favs, merged.favs); write(KEYS.learn, merged.learn); write(KEYS.arabic, merged.arabic);
   if (merged.speed) write(KEYS.speed, merged.speed);
+  if (merged.settings.recitationDone) write(RECITATION_KEY, merged.settings.recitationDone);
   const bm = merged.web && merged.web.bookmarks;
   if (Array.isArray(bm)) write(WEB.bookmarks, bm);
-  return merged;
+  return { ...merged, bookmarks: bm || [] };
 }
 export { STREAK_KEY };

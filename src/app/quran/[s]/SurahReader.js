@@ -157,6 +157,9 @@ export default function SurahReader({ surah, translators, prev, next }) {
           ))}
         </div>
       )}
+      <div className="row" style={{ margin: '16px 0 0' }}>
+        <Link className="btn" href={`/practice/?s=${surah.n}`}>{Icon.next}Practice reciting this surah</Link>
+      </div>
       <div className="row" style={{ margin: '16px 0' }}>
         {prev ? <Link className="btn" href={`/quran/${prev.n}/`}>{Icon.back}{prev.name}</Link> : null}
         <span className="spacer" />

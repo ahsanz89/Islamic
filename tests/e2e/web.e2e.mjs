@@ -12,6 +12,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone'
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(m.text())) errors.push(vp.name + ' console: ' + m.text()); });
   page.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
   await page.addInitScript(() => {
+    try { localStorage.setItem('hl.onboarded', '1'); } catch {}
     try { localStorage.setItem('dalil.learn.v1', JSON.stringify({ unlocked: true, roman: true, best: {}, passed: {} })); } catch {}
     window.__played = [];
     const P = HTMLMediaElement.prototype.play;

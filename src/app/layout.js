@@ -1,5 +1,6 @@
 import './globals.css';
 import { Providers } from '@/components/Providers';
+import Welcome from '@/components/Welcome';
 import { AudioBridge, AudioPlayer } from '@/components/AudioPlayer';
 import { BackToTop, Footer, Fx, Header } from '@/components/ui';
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }) {
         <Providers>
           <a href="#main" className="sr-only">Skip to content</a>
           <Fx />
+          <Welcome />
           <Header />
           <main id="main">{children}</main>
           <Footer />
