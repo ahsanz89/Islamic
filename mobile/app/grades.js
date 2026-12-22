@@ -83,12 +83,12 @@ export default function Grades() {
             {graded.map((b, i) => (
               <View key={b.id} style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
                 <T weight="uiBold">{bookName(b, settings.ui)}</T>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                   {GRADE_CLASSES.filter((k) => b.g[k]).map((k) => (
                     <FilterChip key={k} label={`${gradeName(k, settings.ui)} ${b.g[k].toLocaleString()}`} selected={pick?.id === b.id && pick.g === k} onPress={() => setPick({ id: b.id, g: k })} />
                   ))}
                   {b.g.u ? <T size={12.5} color={colors.muted} style={{ alignSelf: 'center' }}>{`${t('ungraded')} ${b.g.u.toLocaleString()}`}</T> : null}
-                </ScrollView>
+                </View>
               </View>
             ))}
           </Card>

@@ -93,16 +93,9 @@ export default function SurahScreen() {
   const mode = ['word', 'letter'].includes(settings.readMode) ? settings.readMode : 'normal';
   const Header = surah ? (
     <View style={{ gap: 12, marginBottom: 6 }}>
-      <View style={{ alignItems: 'center', padding: 20, borderRadius: 28, backgroundColor: colors.primaryContainer, gap: 4 }}>
-        <View style={{ minWidth: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}><T weight="uiBold" color={colors.onPrimary}>{surah.n}</T></View>
-        <T style={{ fontFamily: FONTS.quran, writingDirection: 'rtl' }} size={44} color={colors.ink}>{surah.ar}</T>
-        <T weight="uiBold" size={22} color={colors.brandDeep}>{surah.name}</T>
-        {surah.en !== surah.name ? <T size={15} color={colors.muted}>{surah.en}</T> : null}
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {[surah.place === 'Mecca' ? t('meccan') : t('medinan'), `${surah.verses} ${t('verses')}`].map((x) => (
-            <View key={x} style={{ backgroundColor: colors.goldSoft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3 }}><T size={13} weight="uiSemi" color={colors.gold}>{x}</T></View>
-          ))}
-        </View>
+      <View style={{ alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 24, backgroundColor: colors.primaryContainer, gap: 2 }}>
+        <T style={{ fontFamily: FONTS.quran, writingDirection: 'rtl' }} size={38} color={colors.ink}>{surah.ar}</T>
+        <T size={13} weight="uiSemi" color={colors.onPrimaryContainer}>{`${surah.place === 'Mecca' ? t('meccan') : t('medinan')} · ${surah.verses} ${t('verses')}`}</T>
       </View>
       <TranslationButton />
       <Segmented value={mode} onChange={(m) => update({ readMode: m })} options={[['normal', t('modeNormal')], ['word', t('modeWord')], ['letter', t('modeLetter')]]} />

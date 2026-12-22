@@ -1,3 +1,4 @@
+import { Segmented } from '../../src/components/m3';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -33,11 +34,12 @@ export default function LevelScreen() {
   return (
     <Screen>
       <Header title={lv.title} subtitle={`Level ${n} of ${LEVELS.length} · about ${lv.minutes} min`} onBack={() => router.back()} />
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8, alignItems: 'center' }}>
-        {[['learn', 'Learn'], ['practice', 'Practice'], ['quiz', s.passed[n] ? 'Quiz ✓' : 'Quiz']].map(([k, l]) => <Chip key={k} label={l} active={tab === k} onPress={() => setTab(k)} />)}
-        <View style={{ flex: 1 }} />
-        <T size={12.5} color={colors.muted}>Roman Urdu</T>
-        <Switch value={s.roman} onValueChange={setRoman} trackColor={{ true: colors.brand, false: colors.border }} accessibilityLabel="Roman Urdu" />
+      <View style={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
+        <Segmented options={[['learn', 'Learn'], ['practice', 'Practice'], ['quiz', s.passed[n] ? 'Quiz ✓' : 'Quiz']]} value={tab} onChange={setTab} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+          <T size={12.5} color={colors.muted}>Roman Urdu</T>
+          <Switch value={s.roman} onValueChange={setRoman} trackColor={{ true: colors.brand, false: colors.border }} accessibilityLabel="Roman Urdu" />
+        </View>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 60, gap: 14 }}>
         <T color={colors.muted}>{lv.goal}</T>

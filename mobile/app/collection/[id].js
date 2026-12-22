@@ -28,8 +28,8 @@ export default function Collection() {
               <TranslationButton />
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <TextInput value={num} onChangeText={setNum} keyboardType="number-pad" placeholder={`${t('goToNumber')} (1–${col.count})`} placeholderTextColor={colors.muted} accessibilityLabel={t('goToNumber')}
-                  style={{ flex: 1, height: 50, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, fontFamily: FONTS.ui, fontSize: 16, color: colors.ink }} />
-                <Button label={t('go')} onPress={go} style={{ minHeight: 50, paddingHorizontal: 20 }} />
+                  style={{ flex: 1, minWidth: 0, height: 50, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, fontFamily: FONTS.ui, fontSize: 16, color: colors.ink }} />
+                <Button label={t('go')} onPress={go} style={{ minHeight: 50, paddingHorizontal: 20, flexShrink: 0 }} />
               </View>
               <T weight="uiBold" size={13} color={colors.gold} style={{ letterSpacing: 1, textTransform: 'uppercase' }}>{t('chapters')} · {col.sections.length}</T>
             </View>

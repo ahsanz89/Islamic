@@ -219,3 +219,18 @@ export function Divider() {
   const { colors } = useApp();
   return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.line }} />;
 }
+
+/** Friendly empty screen: an icon, one sentence, and (optionally) the next step. */
+export function EmptyState({ icon = 'albums-outline', title, text, action }) {
+  const { colors } = useApp();
+  return (
+    <View style={{ alignItems: 'center', gap: 10, paddingHorizontal: 32, paddingTop: 56 }}>
+      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={32} color={colors.onPrimaryContainer} />
+      </View>
+      {title ? <T variant="titleMedium" style={{ textAlign: 'center' }}>{title}</T> : null}
+      <T variant="bodyMedium" color={colors.muted} style={{ textAlign: 'center' }}>{text}</T>
+      {action ? <View style={{ marginTop: 8 }}>{action}</View> : null}
+    </View>
+  );
+}

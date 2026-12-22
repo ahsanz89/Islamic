@@ -53,13 +53,13 @@ export function TopAppBar({ title, subtitle, onBack, onMenu, actions, large, tra
 }
 
 /* ------------------------------------------------------------------ Search bar */
-export function SearchBar({ value, onChangeText, placeholder, style, testID, onClear }) {
+export function SearchBar({ value, onChangeText, placeholder, style, testID, onClear, onSubmit }) {
   const { colors } = useApp();
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', minHeight: 56, borderRadius: SHAPE.full, backgroundColor: colors.surfaceHigh, paddingLeft: 18, paddingRight: 6, gap: 10 }, style]}>
       <Ionicons name="search" size={22} color={colors.muted} />
       <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.muted} autoCorrect={false} testID={testID}
-        accessibilityLabel={placeholder} returnKeyType="search" numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONTS.ui, fontSize: 15, color: colors.ink, paddingVertical: 0 }} />
+        accessibilityLabel={placeholder} returnKeyType="search" onSubmitEditing={onSubmit} numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: FONTS.ui, fontSize: 15, color: colors.ink, paddingVertical: 0 }} />
       {value ? <IconButton icon="close" label="Clear" size={20} onPress={() => { onChangeText(''); onClear && onClear(); }} /> : null}
     </View>
   );
@@ -77,7 +77,8 @@ export function FilterChip({ label, selected, onPress, icon }) {
   );
 }
 export function ChipRow({ children }) {
-  return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+  // Wraps onto extra lines instead of scrolling sideways, so no option is ever hidden off the edge of a small screen.
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, gap: 8, alignItems: 'center' }}>{children}</View>;
 }
 
 /* ------------------------------------------------------------------ List item (the workhorse row) */
@@ -130,13 +131,13 @@ export function ProgressBar({ value, style }) {
 export function Segmented({ options, value, onChange }) {
   const { colors } = useApp();
   return (
-    <View style={{ flexDirection: 'row', minHeight: 40, borderRadius: SHAPE.full, borderWidth: 1, borderColor: colors.outline, overflow: 'hidden' }} accessibilityRole="radiogroup">
+    <View style={{ flexDirection: 'row', minHeight: 44, borderRadius: SHAPE.full, borderWidth: 1, borderColor: colors.outline, overflow: 'hidden' }} accessibilityRole="radiogroup">
       {options.map(([k, label, icon], i) => {
         const on = value === k;
         return (
           <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={label} {...ripple(colors)}
             style={{ flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.secondaryContainer : 'transparent', borderLeftWidth: i ? 1 : 0, borderLeftColor: colors.outline }}>
-            {on ? <Ionicons name="checkmark" size={16} color={colors.onSecondaryContainer} /> : icon ? <Ionicons name={icon} size={16} color={colors.muted} /> : null}
+            {on && options.length < 3 ? <Ionicons name="checkmark" size={16} color={colors.onSecondaryContainer} /> : icon && options.length < 3 ? <Ionicons name={icon} size={16} color={colors.muted} /> : null}
             <T variant="labelLarge" color={on ? colors.onSecondaryContainer : colors.ink} numberOfLines={2} style={{ textAlign: 'center', flexShrink: 1, paddingHorizontal: 4 }}>{label}</T>
           </Pressable>
         );
@@ -261,4 +262,11 @@ export function BottomSheet({ visible, onClose, title, children, doneLabel }) {
       </View>
     </Modal>
   );
+}
+
+/** Gentle fade-and-rise when a block first appears. Native-driven, so it costs nothing while scrolling. */
+export function FadeIn({ children, delay = 0, style }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(v, { toValue: 1, duration: 320, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Animated.View style={[{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }, style]}>{children}</Animated.View>;
 }

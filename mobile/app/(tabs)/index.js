@@ -4,9 +4,9 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../../src/lib/settings';
 import { getHadith } from '../../src/lib/api';
-import { Screen, TranslationButton, useAsync } from '../../src/components/ui';
+import { Screen, useAsync } from '../../src/components/ui';
 import { T } from '../../src/components/text';
-import { IconButton, TopAppBar, openDrawer, ripple } from '../../src/components/m3';
+import { FadeIn, IconButton, TopAppBar, openDrawer, ripple } from '../../src/components/m3';
 import { FONTS, SHAPE } from '../../src/lib/theme';
 import HadithCard from '../../src/components/HadithCard';
 import { continueTarget, histories, quranRoute } from '../../src/lib/reading-progress';
@@ -52,7 +52,7 @@ function Shortcut({ icon, title, to, tone }) {
   const router = useRouter();
   return (
     <Pressable onPress={() => router.push(to)} accessibilityRole="button" accessibilityLabel={title} {...ripple(colors)}
-      style={({ pressed }) => ({ width: 112, minHeight: 96, padding: 14, borderRadius: SHAPE.l, backgroundColor: tone === 'gold' ? colors.tertiaryContainer : colors.secondaryContainer, justifyContent: 'space-between', opacity: pressed ? 0.88 : 1 })}>
+      style={({ pressed }) => ({ flexBasis: '47%', flexGrow: 1, minHeight: 88, padding: 16, borderRadius: SHAPE.l, backgroundColor: tone === 'gold' ? colors.tertiaryContainer : colors.secondaryContainer, justifyContent: 'space-between', gap: 10, opacity: pressed ? 0.88 : 1 })}>
       <Ionicons name={icon} size={26} color={tone === 'gold' ? colors.onTertiaryContainer : colors.onSecondaryContainer} />
       <T variant="labelLarge" color={tone === 'gold' ? colors.onTertiaryContainer : colors.onSecondaryContainer} numberOfLines={2}>{title}</T>
     </Pressable>
@@ -106,21 +106,18 @@ export default function Home() {
             <Ionicons name="chevron-forward" size={20} color={colors.onSecondaryContainer} />
           </Pressable>
         ) : null}
-        <TranslationButton />
-        <StreakCard />
 
-        {/* Shortcuts: one swipeable row instead of a wall of tiles */}
-        <View style={{ marginHorizontal: -16 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
-            <Shortcut icon="time" title="Prayer times" to="/prayer" />
-            <Shortcut icon="download" title="Offline downloads" to="/downloads" />
-            <Shortcut icon="school" title="Learn Quran" to="/learn" />
-            <Shortcut icon="language" title="Learn Arabic" to="/learn-arabic" />
-            <Shortcut icon="sparkles" title="Special Duas" to="/special-duas" tone="gold" />
-            <Shortcut icon="library" title={t('hadith')} to="/hadith" />
-            <Shortcut icon="heart" title={t('duas')} to="/duas" />
-          </ScrollView>
-        </View>
+        {/* Shortcuts: a fixed grid, so everything is visible without swiping */}
+        <FadeIn delay={80} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          <Shortcut icon="time" title="Prayer times" to="/prayer" />
+          <Shortcut icon="search" title="Search" to="/search" />
+          <Shortcut icon="school" title="Learn Quran" to="/learn" />
+          <Shortcut icon="language" title="Learn Arabic" to="/learn-arabic" />
+          <Shortcut icon="sparkles" title="Special Duas" to="/special-duas" tone="gold" />
+          <Shortcut icon="download" title="Offline downloads" to="/downloads" />
+        </FadeIn>
+
+        <FadeIn delay={160}><StreakCard /></FadeIn>
 
         {/* Understand What You Pray: five words a day, tap to hear */}
         <View style={{ borderRadius: SHAPE.xl, padding: 20, gap: 12, backgroundColor: colors.primaryContainer }}>

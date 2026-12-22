@@ -3,7 +3,7 @@ import { FlatList, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useApp } from '../src/lib/settings';
 import { toggleBookmark, useBookmarks } from '../src/lib/bookmarks';
-import { Header, Screen } from '../src/components/ui';
+import { Button, EmptyState, Header, Screen } from '../src/components/ui';
 import { T } from '../src/components/text';
 import { IconButton, LeadingBadge, ListItem } from '../src/components/m3';
 import { getCollection } from '../src/lib/api';
@@ -29,7 +29,7 @@ export default function Bookmarks() {
   return (
     <Screen>
       <Header title={t('bookmarks')} onBack={() => router.back()} />
-      {!list.length ? <View style={{ padding: 24 }}><T color="#777">{t('emptyBookmarks')}</T></View> : (
+      {!list.length ? <EmptyState icon="bookmark-outline" title={t('bookmarks')} text={t('emptyBookmarks')} action={<Button label={t('quran')} onPress={() => router.push('/quran')} />} /> : (
         <FlatList data={list} keyExtractor={(b) => b.key} contentContainerStyle={{ paddingBottom: 32 }}
           renderItem={({ item: b }) => (
             <ListItem divider onPress={() => openItem(router, b)} label={b.title} testID={`bm-${b.key}`}

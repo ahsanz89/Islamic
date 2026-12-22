@@ -5,7 +5,7 @@ import { useApp } from '../src/lib/settings';
 import { getCollections, getJSON } from '../src/lib/api';
 import { Header, Loader, Screen } from '../src/components/ui';
 import { T } from '../src/components/text';
-import { ChipRow, FilterChip, ListItem, SearchBar, Segmented, LeadingBadge } from '../src/components/m3';
+import { BottomSheet, ChipRow, FilterChip, ListItem, SearchBar, Segmented, LeadingBadge } from '../src/components/m3';
 import { GRADE_CLASSES, gradeColors, gradeName } from '../src/lib/grades';
 import { HADITH_LANGS, KEEP, QURAN_KEYS, searchHadithRows, searchQuranRows, snippet, termsOf } from '../src/lib/search-core';
 import { baseLang } from '../src/lib/languages';
@@ -24,6 +24,7 @@ export default function Search() {
   const [cols, setCols] = useState(null);
   const [state, setState] = useState({ status: 'idle', results: [], total: 0, terms: [] });
   const run = useRef(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   React.useEffect(() => { getCollections().then((d) => setCols(d.collections)).catch(() => setCols([])); }, []);
 
   const toggle = (list, set, v) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -62,21 +63,29 @@ export default function Search() {
     <Screen>
       <Header title={t('search')} onBack={() => router.back()} />
       <View style={{ paddingHorizontal: 16, gap: 10, paddingBottom: 8 }}>
-        <SearchBar value={q} onChangeText={setQ} placeholder={t('searchHint')} testID="search-input" />
+        <SearchBar value={q} onChangeText={setQ} placeholder={t('searchHint')} testID="search-input" onSubmit={go} />
         <Segmented value={scope} onChange={setScope} options={[['hadith', t('hadith')], ['quran', t('quran')]]} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
+            <FilterChip icon="options-outline" label={`${LANG_NAME[lang]}${scope === 'hadith' ? ` · ${books.length} ${books.length === 1 ? 'book' : 'books'}` : ''}`} onPress={() => setFiltersOpen(true)} />
+          </View>
+          <FilterChip label={t('search')} icon="search" selected onPress={go} />
+        </View>
       </View>
-      <View style={{ marginBottom: 8, gap: 8 }}>
-        <ChipRow>{HADITH_LANGS.map((l) => <FilterChip key={l} label={LANG_NAME[l]} selected={lang === l} onPress={() => setLang(l)} />)}</ChipRow>
+      <BottomSheet visible={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filters" doneLabel="Done">
+        <T variant="labelLarge" color={colors.muted}>Language</T>
+        <View style={{ marginHorizontal: -16 }}><ChipRow>{HADITH_LANGS.map((l) => <FilterChip key={l} label={LANG_NAME[l]} selected={lang === l} onPress={() => setLang(l)} />)}</ChipRow></View>
         {scope === 'hadith' ? (
           <>
-            <ChipRow>{(cols || []).map((c) => <FilterChip key={c.id} label={c.en} selected={books.includes(c.id)} onPress={() => toggle(books, setBooks, c.id)} />)}</ChipRow>
-            <ChipRow>
-              {[...GRADE_CLASSES, ''].map((k) => <FilterChip key={k || 'none'} label={gradeName(k, settings.ui)} selected={grades.includes(k)} onPress={() => toggle(grades, setGrades, k)} />)}
-            </ChipRow>
+            <T variant="labelLarge" color={colors.muted} style={{ marginTop: 12 }}>Books</T>
+            <View style={{ marginHorizontal: -16 }}><ChipRow>{(cols || []).map((c) => <FilterChip key={c.id} label={c.en} selected={books.includes(c.id)} onPress={() => toggle(books, setBooks, c.id)} />)}</ChipRow></View>
+            <T variant="labelLarge" color={colors.muted} style={{ marginTop: 12 }}>Grade</T>
+            <View style={{ marginHorizontal: -16 }}>
+              <ChipRow>{[...GRADE_CLASSES, ''].map((k) => <FilterChip key={k || 'none'} label={gradeName(k, settings.ui)} selected={grades.includes(k)} onPress={() => toggle(grades, setGrades, k)} />)}</ChipRow>
+            </View>
           </>
         ) : null}
-        <View style={{ paddingHorizontal: 16 }}><FilterChip label={t('search')} icon="search" selected onPress={go} /></View>
-      </View>
+      </BottomSheet>
       {state.status === 'running' ? <Loader /> : state.status === 'short' ? <T style={{ padding: 16 }} color={colors.muted}>{t('searchShort')}</T>
         : state.status === 'error' ? <T style={{ padding: 16 }} color={colors.muted}>{t('offline')}</T> : (
           <FlatList data={state.results} keyExtractor={(r) => r.k || `${r.c}:${r.n}`} contentContainerStyle={{ paddingBottom: 40 }}
