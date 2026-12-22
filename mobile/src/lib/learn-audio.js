@@ -32,3 +32,10 @@ export const stopLesson = () => engine.stop();
 export const playLesson = ({ text, url }) => engine.play({ text, url });
 /** Which text is playing right now ('' when idle), so a button can show Stop. */
 export const usePlayingText = () => useSyncExternalStore(engine.subscribe, () => engine.getState().text, () => '');
+/** Resolves when the lesson sound has finished (or after `timeout` ms), so a sequence can wait for each sound. */
+export const untilLessonIdle = (timeout = 7000) => new Promise((resolve) => {
+  let done = false; let off = () => {};
+  const end = () => { if (!done) { done = true; off(); resolve(); } };
+  off = engine.subscribe(() => { if (engine.getState().status === 'idle') end(); });
+  setTimeout(end, timeout);
+});

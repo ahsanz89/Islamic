@@ -9,16 +9,20 @@ import * as audio from '../../src/lib/audio';
 import { useAudio } from '../../src/lib/audio';
 import { baseLang, choiceByKey } from '../../src/lib/languages';
 import { ArabicText, Chip, ErrorBox, Loader, MiniPlayer, Screen, T, TranslationButton, TranslationText, useAsync } from '../../src/components/ui';
-import { IconButton, TopAppBar } from '../../src/components/m3';
+import { IconButton, Segmented, TopAppBar } from '../../src/components/m3';
+import { WordCards } from '../../src/components/WordLearn';
 import { saveQuran } from '../../src/lib/reading-progress';
+import { toggleBookmark, useBookmarks } from '../../src/lib/bookmarks';
 import { pageOfVerse } from '../../src/lib/mushaf-core';
 import { ReciterSheet, reciterLabel } from '../../src/components/ReciterSheet';
 import { FONTS } from '../../src/lib/theme';
 
 const stripDiacritics = (s) => s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿ]/g, '');
 
-const Verse = memo(function Verse({ v, surah, trKeys, size, harakat, playing, urduNow, colors, onPlay, t }) {
+const Verse = memo(function Verse({ v, surah, trKeys, size, harakat, playing, urduNow, colors, onPlay, t, mode }) {
   const ar = harakat ? v.ar : stripDiacritics(v.ar);
+  const saved = useBookmarks().some((b) => b.key === `q:${surah.n}:${v.v}`);
+  const mark = () => toggleBookmark({ key: `q:${surah.n}:${v.v}`, type: 'ayah', s: surah.n, v: v.v, title: `${surah.name} ${surah.n}:${v.v}`, preview: (v.t?.en || v.t?.ur || '').slice(0, 160) });
   return (
     <View style={{ padding: 14, borderRadius: 20, gap: 10, backgroundColor: playing ? colors.primaryContainer : colors.surfaceMid }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -28,8 +32,12 @@ const Verse = memo(function Verse({ v, surah, trKeys, size, harakat, playing, ur
         </Pressable>
         <T weight="uiBold" size={15} color={colors.brandDeep}>{surah.n}:{v.v}</T>
         <T size={12.5} color={colors.muted}>{t('juz')} {v.juz}</T>
+        <View style={{ flex: 1 }} />
+        <Pressable onPress={mark} accessibilityRole="button" accessibilityLabel={t(saved ? 'unsave' : 'save')} accessibilityState={{ selected: saved }} testID={`bookmark-${v.v}`} hitSlop={10}>
+          <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={22} color={saved ? colors.primary : colors.muted} />
+        </Pressable>
       </View>
-      <ArabicText quran size={size}>{`${ar} ﴿${v.v.toLocaleString('ar-EG')}﴾`}</ArabicText>
+      {mode !== 'normal' && v.w && v.w.length ? <WordCards verse={v} surah={surah.n} mode={mode} /> : <ArabicText quran size={size}>{`${ar} ﴿${v.v.toLocaleString('ar-EG')}﴾`}</ArabicText>}
       {trKeys.map((k) => (v.t?.[k] ? (
         <View key={k} style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, gap: 3, borderRadius: 6, backgroundColor: urduNow && k.startsWith('ur') ? colors.brandSoft : 'transparent' }}>
           <T size={12} weight="uiBold" color={colors.muted}>{choiceByKey(k)?.native} · {choiceByKey(k)?.translator}</T>
@@ -82,6 +90,7 @@ export default function SurahScreen() {
   }, [playingV, status, surahMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const whole = settings.reciter === 'badr';
+  const mode = ['word', 'letter'].includes(settings.readMode) ? settings.readMode : 'normal';
   const Header = surah ? (
     <View style={{ gap: 12, marginBottom: 6 }}>
       <View style={{ alignItems: 'center', padding: 20, borderRadius: 28, backgroundColor: colors.primaryContainer, gap: 4 }}>
@@ -96,6 +105,7 @@ export default function SurahScreen() {
         </View>
       </View>
       <TranslationButton />
+      <Segmented value={mode} onChange={(m) => update({ readMode: m })} options={[['normal', t('modeNormal')], ['word', t('modeWord')], ['letter', t('modeLetter')]]} />
       <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
         <Chip icon={surahMode && status === 'playing' ? 'pause' : 'play'} label={surahMode && status === 'playing' ? t('pause') : t('playSurah')} active onPress={() => (surahMode ? audio.toggle() : audio.playSurah(surah))} />
         <Chip icon="mic" label={reciterLabel(settings.reciter)} onPress={() => setReciterOpen(true)} />
@@ -113,9 +123,9 @@ export default function SurahScreen() {
       {verses.loading || meta.loading ? <Loader /> : verses.error ? <ErrorBox onRetry={verses.reload} /> : (
         <FlatList ref={ref} data={verses.data} keyExtractor={(v) => String(v.v)} contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 12, paddingBottom: 30 }}
           ListHeaderComponent={Header} onViewableItemsChanged={onViewable} viewabilityConfig={{ itemVisiblePercentThreshold: 40 }} initialNumToRender={8} windowSize={9} onScrollToIndexFailed={() => {}}
-          extraData={[playingV, status, phase, trKeys.join(), settings.arSize, settings.harakat, colors.dark]}
+          extraData={[mode, playingV, status, phase, trKeys.join(), settings.arSize, settings.harakat, colors.dark]}
           renderItem={({ item: v }) => (
-            <Verse v={v} surah={surah} trKeys={trKeys} size={settings.arSize} harakat={settings.harakat} colors={colors} t={t}
+            <Verse mode={mode} v={v} surah={surah} trKeys={trKeys} size={settings.arSize} harakat={settings.harakat} colors={colors} t={t}
               playing={playingV === v.v && (status === 'playing' || status === 'loading' || status === 'paused')} urduNow={playingV === v.v && phase === 'urdu'}
               onPlay={() => (playingV === v.v && status === 'playing' ? audio.pause() : audio.playAyah(surah, v.v))} />
           )} />

@@ -20,7 +20,13 @@ export default function HadithList() {
     <Screen>
       <TopAppBar title={t('hadith')} subtitle={t('hadithDesc')} onMenu={openDrawer} />
       <OfflineBanner />
-      <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}><TranslationButton /></View>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
+        <TranslationButton />
+        <ListItem onPress={() => router.push('/search')} label={t('search')} testID="search-link"
+          leading={<LeadingBadge icon="search" />} headline={t('search')} supporting={t('searchHint')} />
+        <ListItem onPress={() => router.push('/grades')} label={t('gradesBrowse')} testID="grades-link"
+          leading={<LeadingBadge icon="ribbon-outline" tone="gold" />} headline={t('gradesBrowse')} supporting="Sahih · Hasan · Da'if · Mawdu'" />
+      </View>
       {loading ? <Loader /> : error ? <ErrorBox onRetry={reload} /> : (
         <FlatList data={data.collections} keyExtractor={(c) => c.id} contentContainerStyle={{ paddingBottom: 24 }}
           renderItem={({ item: c }) => (

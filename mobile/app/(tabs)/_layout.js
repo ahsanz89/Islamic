@@ -38,9 +38,16 @@ function AppDrawer() {
       { key: 'home', icon: 'home-outline', label: t('home'), onPress: () => router.navigate('/'), active: here === 'index' },
       { key: 'quran', icon: 'book-outline', label: t('quran'), onPress: () => router.navigate('/quran'), active: here === 'quran' },
       { key: 'hadith', icon: 'library-outline', label: t('hadith'), onPress: () => router.navigate('/hadith'), active: here === 'hadith' },
+      { key: 'narrators', icon: 'people-outline', label: t('narrators'), onPress: go('/narrators'), active: here === 'narrators' },
+      { key: 'search', icon: 'search-outline', label: t('search'), onPress: go('/search'), active: here === 'search' },
+      { key: 'bookmarks', icon: 'bookmark-outline', label: t('bookmarks'), onPress: go('/bookmarks'), active: here === 'bookmarks' },
+      { key: 'grades', icon: 'ribbon-outline', label: t('gradesBrowse'), onPress: go('/grades'), active: here === 'grades' },
       { key: 'duas', icon: 'heart-outline', label: t('duas'), onPress: () => router.navigate('/duas'), active: here === 'duas' }
     ] },
     { title: 'Worship and offline', items: [
+      { key: 'namaz', icon: 'reader-outline', label: t('namaz'), onPress: go('/namaz'), active: here === 'namaz' },
+      { key: 'glossary', icon: 'text-outline', label: t('glossary'), onPress: go('/glossary'), active: here === 'glossary' },
+      { key: 'roots', icon: 'git-branch-outline', label: t('roots'), onPress: go('/roots'), active: here === 'roots' },
       { key: 'prayer', icon: 'time-outline', label: 'Prayer times and Qibla', onPress: go('/prayer'), active: here === 'prayer' },
       { key: 'downloads', icon: 'download-outline', label: 'Download Manager', onPress: go('/downloads'), active: here === 'downloads' }
     ] },

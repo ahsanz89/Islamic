@@ -65,6 +65,31 @@ const ar = {
   grade: 'الدرجة', narrated: 'المرجع', copy: 'نسخ', share: 'مشاركة', copied: 'تم النسخ', playing: 'قيد التشغيل', urduNow: 'الترجمة الأردية',
   reading: 'القراءة', language: 'اللغة', quick: 'الترجمة:'
 };
+// Added strings (grades and the screens that came from the website)
+Object.assign(en, {
+  modeNormal: 'Normal', modeWord: 'Word by word', modeLetter: 'Letter by letter',
+  glossary: 'Glossary', terms: 'terms', roots: 'Quran word roots', searchRoots: 'Search a root (Arabic)', occurrences: 'occurrences', narrators: 'Narrators', namaz: 'Prayer book',
+  searchHint: 'Search words in Quran or Hadith', searchShort: 'Type at least two letters.', results: 'results', noResults: 'No results. Try fewer words or another book.',
+  save: 'Save', unsave: 'Remove from saved', bookmarks: 'Bookmarks', emptyBookmarks: 'Nothing saved yet. Tap the bookmark on any verse or hadith to keep it here.',
+  loadMore: 'Load more', all: 'All', gradesBrowse: 'Hadith by grade', gradesIntro: "Every hadith is shown with one of four grades: Sahih, Hasan, Da'if or Mawdu'.",
+  ungraded: 'Not graded', gradeConsensus: 'By the agreement of the scholars, every hadith in this book is sahih'
+});
+Object.assign(ur, {
+  modeNormal: 'عام', modeWord: 'لفظ بہ لفظ', modeLetter: 'حرف بہ حرف',
+  glossary: 'اصطلاحات', terms: 'اصطلاحات', roots: 'قرآنی الفاظ کی جڑیں', searchRoots: 'جڑ تلاش کریں (عربی)', occurrences: 'مقامات', narrators: 'راوی', namaz: 'نماز کی کتاب',
+  searchHint: 'قرآن یا حدیث میں الفاظ تلاش کریں', searchShort: 'کم از کم دو حروف لکھیں۔', results: 'نتائج', noResults: 'کوئی نتیجہ نہیں۔ کم الفاظ یا دوسری کتاب آزمائیں۔',
+  save: 'محفوظ کریں', unsave: 'محفوظ شدہ سے ہٹائیں', bookmarks: 'محفوظ شدہ', emptyBookmarks: 'ابھی کچھ محفوظ نہیں۔ کسی آیت یا حدیث پر بک مارک دبائیں۔',
+  loadMore: 'مزید دکھائیں', all: 'سب', gradesBrowse: 'درجے کے مطابق احادیث', gradesIntro: 'ہر حدیث چار درجوں میں سے ایک کے ساتھ دکھائی جاتی ہے: صحیح، حسن، ضعیف یا موضوع۔',
+  ungraded: 'بغیر حکم', gradeConsensus: 'علماء کے اتفاق سے اس کتاب کی تمام احادیث صحیح ہیں'
+});
+Object.assign(ar, {
+  modeNormal: 'عادي', modeWord: 'كلمة بكلمة', modeLetter: 'حرفًا بحرف',
+  glossary: 'المصطلحات', terms: 'مصطلح', roots: 'جذور كلمات القرآن', searchRoots: 'ابحث عن جذر', occurrences: 'موضع', narrators: 'الرواة', namaz: 'كتاب الصلاة',
+  searchHint: 'ابحث عن كلمات في القرآن أو الحديث', searchShort: 'اكتب حرفين على الأقل.', results: 'نتيجة', noResults: 'لا نتائج. جرّب كلمات أقل أو كتابًا آخر.',
+  save: 'حفظ', unsave: 'إزالة من المحفوظات', bookmarks: 'العلامات', emptyBookmarks: 'لا شيء محفوظ بعد. اضغط على العلامة في أي آية أو حديث لحفظه هنا.',
+  loadMore: 'عرض المزيد', all: 'الكل', gradesBrowse: 'الأحاديث حسب الدرجة', gradesIntro: 'كل حديث يُعرض بإحدى أربع درجات: صحيح أو حسن أو ضعيف أو موضوع.',
+  ungraded: 'غير مصنَّف', gradeConsensus: 'اتفق العلماء على أن كل أحاديث هذا الكتاب صحيحة'
+});
 export const STRINGS = { en, ur, ar };
 export const UI_LANGUAGES = [{ code: 'en', native: 'English' }, { code: 'ur', native: 'اردو' }, { code: 'ar', native: 'العربية' }];
 export const isRTLUi = (c) => c === 'ur' || c === 'ar';

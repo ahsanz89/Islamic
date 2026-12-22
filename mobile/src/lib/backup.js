@@ -4,6 +4,7 @@
 // If a server is ever added, it only has to exchange the same snapshot with `mergeSnapshots`.
 import { load, save } from './storage';
 import { STORE_KEY } from './arabic-learn';
+import { BOOKMARKS_KEY, mergeBookmarks, setBookmarks } from './bookmarks';
 
 export const SNAPSHOT_VERSION = 1;
 const KEYS = { favs: 'dalil.special-dua-favs', learn: 'dalil.learn.v1', arabic: STORE_KEY, speed: 'dalil.learn.speed' };
@@ -48,12 +49,13 @@ export function mergeSnapshots(local, remote) {
     learn: mergeValue(local.learn || {}, remote.learn || {}),
     arabic: mergeValue(local.arabic || {}, remote.arabic || {}),
     speed: remoteIsNewer ? (remote.speed || local.speed) : (local.speed || remote.speed),
+    bookmarks: mergeBookmarks(local.bookmarks, [...(remote.bookmarks || []), ...((remote.web && remote.web.bookmarks) || [])]),
   };
 }
 
 export async function readLocalSnapshot(now = Date.now()) {
-  const [settings, favs, learn, arabic, speed] = await Promise.all([load(SETTINGS_KEY, {}), load(KEYS.favs, []), load(KEYS.learn, {}), load(KEYS.arabic, {}), load(KEYS.speed, 'slow')]);
-  return { v: SNAPSHOT_VERSION, at: now, settings, favs, learn, arabic, speed };
+  const [settings, favs, learn, arabic, speed, bookmarks] = await Promise.all([load(SETTINGS_KEY, {}), load(KEYS.favs, []), load(KEYS.learn, {}), load(KEYS.arabic, {}), load(KEYS.speed, 'slow'), load(BOOKMARKS_KEY, [])]);
+  return { v: SNAPSHOT_VERSION, at: now, settings, favs, learn, arabic, speed, bookmarks };
 }
 
 /** Text the user can keep. Includes a check code so a cut-off or edited backup is rejected on restore. */
@@ -80,5 +82,6 @@ export async function restoreFrom(text) {
   const merged = mergeSnapshots(local, remote);
   await save(SETTINGS_KEY, merged.settings);
   await save(KEYS.favs, merged.favs); await save(KEYS.learn, merged.learn); await save(KEYS.arabic, merged.arabic); await save(KEYS.speed, merged.speed);
+  await setBookmarks(merged.bookmarks);
   return merged;
 }

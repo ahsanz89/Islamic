@@ -19,6 +19,7 @@ export const DEFAULTS = {
   readQuran: null,   // { surah, ayah, page?, name, at }
   readHadith: null,  // { col, sec, n, title, at }
   lastActivity: null, // 'quran' | 'hadith'
+  readMode: 'normal',  // normal | word | letter (Quran reading style)
   quranMode: 'standard', // 'standard' | 'mushaf' (15-line)
   recitationDone: {},
   mushafZoom: 1,     // 1 = fit the page; larger = zoom, pan sideways
